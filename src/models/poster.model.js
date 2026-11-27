@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { leadSchema } from "./lead.schema.js";
 
 const posterSchema = new mongoose.Schema({
     wantedPerson: {
@@ -49,6 +50,10 @@ const posterSchema = new mongoose.Schema({
         ref: "User",
         required: [true, "El creador del cartel es obligatorio."],
         cast: "El identificador del creador no tiene un formato válido."
+    },
+    leads: {
+        type: [leadSchema],
+        default: []
     }
 }, {
     timestamps: true

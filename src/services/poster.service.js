@@ -34,10 +34,20 @@ async function deletePosterById(posterId) {
     return deletedPoster;
 }
 
+async function addLeadToPoster(posterId, leadData) {
+
+    const updatedPoster = await PosterModel.findByIdAndUpdate(posterId,
+        { $push: { leads: leadData } },
+        { new: true, runValidators: true }
+    );
+    return updatedPoster;
+}
+
 export {
     listAllPosters,
     findPosterById,
     createPoster,
     updatePosterById,
-    deletePosterById
+    deletePosterById,
+    addLeadToPoster
 };
