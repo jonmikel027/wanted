@@ -4,7 +4,8 @@ import {
     findPosterById,
     createPoster,
     updatePosterById,
-    deletePosterById
+    deletePosterById,
+    findPosterLeads
 } from "../services/poster.service.js";
 
 async function getAllPosters(req, res) {
@@ -16,7 +17,9 @@ async function getAllPosters(req, res) {
 
 async function getPosterById(req, res, next) {
 
-    const poster = await findPosterById(req.params.posterId);
+    const posterId = req.params.posterId;
+    const poster = await findPosterById(posterId);
+    const user = req.user;
 
     if (!poster) {
         const error = new Error("Cartel no encontrado.");
@@ -24,7 +27,13 @@ async function getPosterById(req, res, next) {
         return next(error);
     }
 
-    res.json(poster);
+    if (!user) {
+        return res.json(poster);
+    }
+
+    const posterLeads = await findPosterLeads(posterId);
+
+    res.json({ poster, leads: posterLeads });
 }
 
 async function postPoster(req, res) {
@@ -90,7 +99,7 @@ async function deletePoster(req, res, next) {
     const posterToDelete = await findPosterById(posterToDeleteId);
 
     if (!posterToDelete) {
-        const error = new Error("Cartel no encontrado.");   
+        const error = new Error("Cartel no encontrado.");
         error.status = 404;
         return next(error);
     }

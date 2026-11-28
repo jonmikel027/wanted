@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { validatePosterId } from "../middlewares/validatePosterId.middleware.js";
-import { authenticateUser } from "../middlewares/auth.middleware.js";
+import { authenticateUser, optionalAuthenticateUser } from "../middlewares/auth.middleware.js";
 import { validateLeadId } from "../middlewares/validateLeadId.middleware.js";
 import {
     getAllPosters,
@@ -19,7 +19,7 @@ import {
 const posterRouter = Router();
 
 posterRouter.get("/", getAllPosters);
-posterRouter.get("/:posterId", validatePosterId, getPosterById);
+posterRouter.get("/:posterId",optionalAuthenticateUser, validatePosterId, getPosterById);
 posterRouter.get("/:posterId/leads", authenticateUser, validatePosterId, getPosterLeads);
 posterRouter.post("/", authenticateUser, postPoster);
 posterRouter.post("/:posterId/leads", validatePosterId, postLead);

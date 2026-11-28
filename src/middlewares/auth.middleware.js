@@ -62,4 +62,18 @@ async function authenticateUser(req, res, next) {
     next();
 }
 
-export { authenticateUser };
+function optionalAuthenticateUser(req, res, next) {
+
+    const requestAuthorization = req.headers.authorization;
+
+    if (!requestAuthorization) {
+        return next();
+    }
+
+    return authenticateUser(req, res, next);
+}
+
+export {
+    authenticateUser,
+    optionalAuthenticateUser
+};
