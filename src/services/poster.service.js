@@ -43,9 +43,18 @@ async function addLeadToPoster(posterId, leadData) {
     return updatedPoster;
 }
 
-async function findPosterleads(posterId) {
+async function findPosterLeads(posterId) {
     const foundPosterLeads = await PosterModel.findById(posterId).select("leads");
     return foundPosterLeads;
+}
+
+async function deleteLeadFromPoster(posterId, leadId) {
+    const updatedPoster = await PosterModel.findByIdAndUpdate(posterId,
+        { $pull: { leads: { _id: leadId } } },
+        { new: true }
+    );
+
+    return updatedPoster;
 }
 
 export {
@@ -55,5 +64,6 @@ export {
     updatePosterById,
     deletePosterById,
     addLeadToPoster,
-    findPosterleads
+    findPosterLeads,
+    deleteLeadFromPoster
 };
