@@ -17,19 +17,26 @@ async function createUser(userData) {
     return newUser;
 }
 
-async function deactivateUserById(userId) {
+async function updateUserStatusById(userId, isActive) {
 
-    const deactivatedUser = await UserModel.findByIdAndUpdate(userId,
-        { $set: { isActive: false } },
+    const updatedStatus = await UserModel.findByIdAndUpdate(userId,
+        { $set: { isActive: isActive } },
         { new: true, runValidators: true }
     );
 
-    return deactivatedUser;
+    return updatedStatus;
+}
+
+async function listAllUsers() {
+
+    const allUsers = await UserModel.find().select("_id name badge role isActive");
+    return allUsers;
 }
 
 export {
     findUserByBadge,
     findUserById,
     createUser,
-    deactivateUserById
+    updateUserStatusById,
+    listAllUsers
 };

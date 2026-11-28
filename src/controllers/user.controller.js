@@ -1,26 +1,40 @@
-import { deactivateUserById } from "../services/user.service.js";
+import { updateUserStatusById, listAllUsers } from "../services/user.service.js";
 
-async function deactivateUser(req, res, next) {
+async function updateUserStatus(req, res, next) {
 
-    const deactivatedUserId = req.params.userId;
+    const userId = req.params.userId;
+    const isActive = req.body.isActive;
 
-    const deactivatedUser = await deactivateUserById(deactivatedUserId);
+    if (typeof isActive !== "boolean") {
+        const error = new Error("El estado del usuario debe ser true o false.");
+        error.status = 400;
+        return next(error);
+    }
 
-    if (!deactivatedUser) {
+    const updatedUser = await updateUserStatusById(userId, isActive);
+
+    if (!updatedUser) {
         const error = new Error("Usuario no encontrado.");
         error.status = 404;
         return next(error);
     }
 
     res.status(200).json({
-        message: "Usuario desactivado.",
+        message: "Estado del usuario actualizado.",
         user: {
-            _id: deactivatedUser._id,
-            name: deactivatedUser.name,
-            badge: deactivatedUser.badge,
-            isActive: deactivatedUser.isActive
+            _id: updatedUser._id,
+            name: updatedUser.name,
+            badge: updatedUser.badge,
+            isActive: updatedUser.isActive
         }
     });
 }
 
-export { deactivateUser };
+async function getAllUsers(req, res, next) {
+
+    const allUsers = await listAllUsers();
+
+    res.status(200).json(allUsers);
+}
+
+export { updateUserStatus, getAllUsers };
