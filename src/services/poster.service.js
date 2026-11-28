@@ -2,13 +2,13 @@ import { PosterModel } from "../models/poster.model.js";
 
 async function listAllPosters() {
 
-    const allPosters = await PosterModel.find();
+    const allPosters = await PosterModel.find().select("-leads");
     return allPosters;
 }
 
 async function findPosterById(posterId) {
 
-    const foundPoster = await PosterModel.findById(posterId);
+    const foundPoster = await PosterModel.findById(posterId).select("-leads");
     return foundPoster;
 }
 
@@ -43,11 +43,17 @@ async function addLeadToPoster(posterId, leadData) {
     return updatedPoster;
 }
 
+async function findPosterleads(posterId) {
+    const foundPosterLeads = await PosterModel.findById(posterId).select("leads");
+    return foundPosterLeads;
+}
+
 export {
     listAllPosters,
     findPosterById,
     createPoster,
     updatePosterById,
     deletePosterById,
-    addLeadToPoster
+    addLeadToPoster,
+    findPosterleads
 };
