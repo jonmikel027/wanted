@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | Wanted</title>
+</head>
+
+<body>
+    <header>
+        <a href="/">Volver al tablón</a>
+    </header>
+
+    <main>
+        <h1>Iniciar sesión</h1>
+
+        <% if (error) { %>
+            <p role="alert">
+                <%= error %>
+            </p>
+            <% } %>
+
+                <form action="/login" method="POST">
+                    <div>
+                        <label for="badge">Número de placa</label>
+                        <input type="text" id="badge" name="badge" autocomplete="username" required>
+                    </div>
+
+                    <div>
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" autocomplete="current-password" required>
+                    </div>
+
+                    <button type="submit">Entrar</button>
+                </form>
+    </main>
+</body>
+
+</html>

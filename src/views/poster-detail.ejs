@@ -30,21 +30,25 @@
                 <p>Estado: <%= poster.status %>
                 </p>
 
-                <section>
-                    <h2>Aportar una pista</h2>
+                <% if (leadSent) { %>
+                    <p role="status">Pista enviada correctamente. Gracias por colaborar.</p>
+                    <% } %>
+                    
+                        <section>
+                            <h2>Aportar una pista</h2>
 
-                    <% if (poster.openTipLine) { %>
-                        <form action="/carteles/<%= poster._id %>/pistas" method="POST">
-                            <label for="message">Tu pista anónima</label>
+                            <% if (poster.openTipLine) { %>
+                                <form action="/carteles/<%= poster._id %>/pistas" method="POST">
+                                    <label for="message">Tu pista anónima</label>
 
-                            <textarea id="message" name="message" maxlength="500" rows="5" required></textarea>
+                                    <textarea id="message" name="message" maxlength="500" rows="5" required></textarea>
 
-                            <button type="submit">Enviar pista</button>
-                        </form>
-                        <% } else { %>
-                            <p>Este cartel no admite pistas ciudadanas.</p>
-                            <% } %>
-                </section>
+                                    <button type="submit">Enviar pista</button>
+                                </form>
+                                <% } else { %>
+                                    <p>Este cartel no admite pistas ciudadanas.</p>
+                                    <% } %>
+                        </section>
     </main>
 </body>
 
