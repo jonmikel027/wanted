@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= poster.wantedPerson %> | Wanted
+    </title>
+</head>
+
+<body>
+    <header>
+        <a href="/">Volver al tablón</a>
+    </header>
+
+    <main>
+        <h1>
+            <%= poster.wantedPerson %>
+        </h1>
+
+        <% if (poster.photoUrl) { %>
+            <img src="<%= poster.photoUrl %>" alt="Fotografía de <%= poster.wantedPerson %>" width="300">
+            <% } %>
+
+                <p>
+                    <%= poster.info %>
+                </p>
+                <p>Recompensa: <%= poster.reward %> €</p>
+                <p>Estado: <%= poster.status %>
+                </p>
+
+                <section>
+                    <h2>Aportar una pista</h2>
+
+                    <% if (poster.openTipLine) { %>
+                        <form action="/carteles/<%= poster._id %>/pistas" method="POST">
+                            <label for="message">Tu pista anónima</label>
+
+                            <textarea id="message" name="message" maxlength="500" rows="5" required></textarea>
+
+                            <button type="submit">Enviar pista</button>
+                        </form>
+                        <% } else { %>
+                            <p>Este cartel no admite pistas ciudadanas.</p>
+                            <% } %>
+                </section>
+    </main>
+</body>
+
+</html>

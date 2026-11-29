@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanted</title>
+</head>
+
+<body>
+    <header>
+        <h1>Wanted</h1>
+        <p>Tablón de personas buscadas.</p>
+    </header>
+
+    <main>
+        <% if (posters.length===0) { %>
+            <p>No hay carteles publicados.</p>
+            <% } else { %>
+                <% posters.forEach((poster)=> { %>
+                    <article>
+                        <h2>
+                            <%= poster.wantedPerson %>
+                        </h2>
+
+                        <% if (poster.photoUrl) { %>
+                            <img src="<%= poster.photoUrl %>" alt="Fotografía de <%= poster.wantedPerson %>"
+                                width="200">
+                            <% } %>
+
+                                <p>
+                                    <%= poster.info %>
+                                </p>
+                                <p>Recompensa: <%= poster.reward %> €</p>
+                                <p>Estado: <%= poster.status %>
+                                </p>
+                                <a href="/carteles/<%= poster._id %>">Ver detalle</a>
+                    </article>
+                    <% }); %>
+                        <% } %>
+    </main>
+</body>
+
+</html>
