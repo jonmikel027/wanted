@@ -22,7 +22,7 @@ async function updatePosterById(posterId, posterData) {
 
     const updatedPoster = await PosterModel.findByIdAndUpdate(posterId,
         { $set: posterData },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
     );
 
     return updatedPoster;
@@ -38,7 +38,7 @@ async function addLeadToPoster(posterId, leadData) {
 
     const updatedPoster = await PosterModel.findByIdAndUpdate(posterId,
         { $push: { leads: leadData } },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
     );
     return updatedPoster;
 }
@@ -51,7 +51,7 @@ async function findPosterLeads(posterId) {
 async function deleteLeadFromPoster(posterId, leadId) {
     const updatedPoster = await PosterModel.findByIdAndUpdate(posterId,
         { $pull: { leads: { _id: leadId } } },
-        { new: true }
+        { returnDocument: "after" }
     );
 
     return updatedPoster;

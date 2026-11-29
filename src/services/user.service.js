@@ -21,7 +21,7 @@ async function updateUserStatusById(userId, isActive) {
 
     const updatedStatus = await UserModel.findByIdAndUpdate(userId,
         { $set: { isActive: isActive } },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
     );
 
     return updatedStatus;

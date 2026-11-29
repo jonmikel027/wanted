@@ -25,6 +25,6 @@ posterRouter.post("/", authenticateUser, postPoster);
 posterRouter.post("/:posterId/leads", validatePosterId, postLead);
 posterRouter.patch("/:posterId", authenticateUser, validatePosterId, editPoster);
 posterRouter.delete("/:posterId", authenticateUser, validatePosterId, deletePoster);
-posterRouter.delete("/:posterId/leads/:leadId", authenticateUser, validateLeadId, deleteLead);
+posterRouter.delete("/:posterId/leads/:leadId", authenticateUser, validatePosterId, validateLeadId, deleteLead);
 
 export { posterRouter };

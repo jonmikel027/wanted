@@ -18,8 +18,8 @@ async function postLead(req, res, next) {
         error.status = 403;
         return next(error);
     }
-
-    const updatedPoster = await addLeadToPoster(posterId, {
+    
+    await addLeadToPoster(posterId, {
         message: req.body.message
     });
 

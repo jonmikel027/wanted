@@ -13,7 +13,7 @@ test("permitir continuar al admin", () => {
 
     requireAdmin(req, res, next);
 
-    expect(next).toHaveBeenCalled(1);
+    expect(next).toHaveBeenCalledTimes(1);
     expect(next).toHaveBeenCalledWith();
 });
 
@@ -29,7 +29,7 @@ test("rechazar a un usuario sin rol de admin", () => {
 
     requireAdmin(req, res, next);
 
-    expect(next).toHaveBeenCalled(1);
+    expect(next).toHaveBeenCalledTimes(1);
 
     const error = next.mock.calls[0][0];
 
@@ -47,7 +47,7 @@ test("rechazar una petición sin usuario", () => {
 
     requireAdmin(req, res, next);
 
-    expect(next).toHaveBeenCalled(1);
+    expect(next).toHaveBeenCalledTimes(1);
 
     const error = next.mock.calls[0][0];
 
