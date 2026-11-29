@@ -1,0 +1,17 @@
+paths:
+  /health:
+    get:
+      summary: Comprobar que el servidor responde
+      tags:
+        - Estado
+      responses:
+        "200":
+          description: Servidor operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: server ok

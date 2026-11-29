@@ -1,0 +1,116 @@
+paths:
+  /auth/login:
+    post:
+      summary: Iniciar sesión
+      tags:
+        - Autenticación
+      description: Devuelve un token JWT y los datos del usuario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - badge
+                - password
+              properties:
+                badge:
+                  type: string
+                  example: "003"
+                password:
+                  type: string
+                  format: password
+                  example: "Wanted123!"
+      responses:
+        "200":
+          description: Sesión iniciada correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      _id:
+                        type: string
+                      name:
+                        type: string
+                      badge:
+                        type: string
+                      role:
+                        type: string
+                        enum:
+                          - user
+                          - admin
+        "400":
+          description: Faltan credenciales o tienen un formato incorrecto
+        "401":
+          description: Credenciales incorrectas
+        "403":
+          description: Cuenta desactivada
+        "500":
+          description: Error interno del servidor
+
+  /auth/register:
+    post:
+      summary: Registrar un usuario
+      tags:
+        - Autenticación
+      description: >
+        Requiere una placa autorizada y todavía sin registrar.
+        El rol lo determina la placa, no el usuario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - badge
+                - password
+              properties:
+                name:
+                  type: string
+                  maxLength: 50
+                  example: "Agente de prueba"
+                badge:
+                  type: string
+                  example: "003"
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  description: >
+                    Debe incluir una mayúscula, un número y
+                    un carácter especial admitido.
+                  example: "Wanted123!"
+      responses:
+        "201":
+          description: Usuario creado sin devolver la contraseña
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  _id:
+                    type: string
+                  name:
+                    type: string
+                  badge:
+                    type: string
+                  role:
+                    type: string
+                    enum:
+                      - user
+                      - admin
+        "400":
+          description: >
+            Datos no válidos, contraseña que no cumple los requisitos
+            o placa no autorizada o ya registrada.
+        "500":
+          description: Error interno del servidor

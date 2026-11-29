@@ -1,0 +1,103 @@
+paths:
+  /users:
+    get:
+      summary: Listar usuarios
+      tags:
+        - Usuarios
+      description: >
+        Solo administradores. Incluye cuentas activas y desactivadas.
+        No devuelve contraseñas ni sus hashes.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de usuarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                    name:
+                      type: string
+                    badge:
+                      type: string
+                    role:
+                      type: string
+                      enum:
+                        - user
+                        - admin
+                    isActive:
+                      type: boolean
+        "401":
+          description: Token ausente, inválido o caducado
+        "403":
+          description: Cuenta desactivada o usuario sin rol de administrador
+        "500":
+          description: Error interno del servidor
+
+  /users/{userId}/status:
+    patch:
+      summary: Activar o desactivar un usuario
+      tags:
+        - Usuarios
+      description: >
+        Solo administradores. Establece el estado indicado:
+        true activa la cuenta y false la desactiva.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: Identificador MongoDB del usuario
+          schema:
+            type: string
+            pattern: "^[a-fA-F0-9]{24}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - isActive
+              properties:
+                isActive:
+                  type: boolean
+                  example: true
+      responses:
+        "200":
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Estado del usuario actualizado."
+                  user:
+                    type: object
+                    properties:
+                      _id:
+                        type: string
+                      name:
+                        type: string
+                      badge:
+                        type: string
+                      isActive:
+                        type: boolean
+        "400":
+          description: Identificador no válido o isActive no es un booleano
+        "401":
+          description: Token ausente, inválido o caducado
+        "403":
+          description: Cuenta desactivada o usuario sin rol de administrador
+        "404":
+          description: Usuario no encontrado
+        "500":
+          description: Error interno del servidor

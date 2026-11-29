@@ -1,0 +1,239 @@
+paths:
+  /posters:
+    get:
+      summary: Listar todos los carteles
+      tags:
+        - Carteles
+      description: Consulta pública. Devuelve los carteles sin pistas.
+      responses:
+        "200":
+          description: Lista de carteles, que puede estar vacía
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Poster"
+        "500":
+          description: Error interno del servidor
+
+    post:
+      summary: Crear un cartel
+      tags:
+        - Carteles
+      description: El creador se obtiene del usuario autenticado.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/PosterFields"
+              required:
+                - wantedPerson
+                - info
+                - reward
+      responses:
+        "201":
+          description: Cartel creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PosterWithLeads"
+        "400":
+          description: Datos no válidos
+        "401":
+          description: Token ausente, inválido o caducado
+        "403":
+          description: Cuenta desactivada
+        "500":
+          description: Error interno del servidor
+
+  /posters/{posterId}:
+    parameters:
+      - name: posterId
+        in: path
+        required: true
+        description: Identificador MongoDB del cartel
+        schema:
+          type: string
+          pattern: "^[a-fA-F0-9]{24}$"
+
+    get:
+      summary: Consultar un cartel
+      tags:
+        - Carteles
+      description: >
+        Sin token devuelve el cartel sin pistas.
+        Con un token válido devuelve un objeto con poster y leads.
+        leads contiene un objeto con _id y el array de pistas.
+      security:
+        - {}
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Detalle del cartel según la autenticación
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Poster"
+                  - type: object
+                    properties:
+                      poster:
+                        $ref: "#/components/schemas/Poster"
+                      leads:
+                        type: object
+                        properties:
+                          _id:
+                            type: string
+                          leads:
+                            type: array
+                            items:
+                              $ref: "#/components/schemas/PosterLead"
+        "400":
+          description: Identificador no válido
+        "401":
+          description: Token enviado inválido o caducado
+        "403":
+          description: Cuenta desactivada
+        "404":
+          description: Cartel no encontrado
+        "500":
+          description: Error interno del servidor
+
+    patch:
+      summary: Editar un cartel
+      tags:
+        - Carteles
+      description: >
+        Solo el creador del cartel o el administrador.
+        Se envían únicamente los campos que se quieren modificar.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PosterFields"
+      responses:
+        "200":
+          description: Cartel actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PosterWithLeads"
+        "400":
+          description: Identificador o datos no válidos
+        "401":
+          description: Token ausente, inválido o caducado
+        "403":
+          description: Cuenta desactivada o sin permiso para editar
+        "404":
+          description: Cartel no encontrado
+        "500":
+          description: Error interno del servidor
+
+    delete:
+      summary: Eliminar un cartel
+      tags:
+        - Carteles
+      description: Solo el creador del cartel o el administrador.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Cartel eliminado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje:
+                    type: string
+                    example: "200 Ok. Cartel eliminado."
+        "400":
+          description: Identificador no válido
+        "401":
+          description: Token ausente, inválido o caducado
+        "403":
+          description: Cuenta desactivada o sin permiso para eliminar
+        "404":
+          description: Cartel no encontrado
+        "500":
+          description: Error interno del servidor
+
+components:
+  schemas:
+    PosterFields:
+      type: object
+      properties:
+        wantedPerson:
+          type: string
+          maxLength: 50
+          example: "Persona de prueba"
+        photoUrl:
+          type: string
+          example: "https://example.com/photo.jpg"
+        info:
+          type: string
+          maxLength: 500
+          example: "Información del cartel de prueba."
+        reward:
+          type: integer
+          minimum: 1
+          example: 500
+        status:
+          type: string
+          enum:
+            - wanted
+            - arrested
+            - cleared
+          default: wanted
+        openTipLine:
+          type: boolean
+          default: false
+
+    Poster:
+      allOf:
+        - $ref: "#/components/schemas/PosterFields"
+        - type: object
+          properties:
+            _id:
+              type: string
+            createdBy:
+              type: string
+              description: Identificador del usuario creador
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+            __v:
+              type: integer
+
+    PosterLead:
+      type: object
+      properties:
+        _id:
+          type: string
+        message:
+          type: string
+          maxLength: 500
+        createdAt:
+          type: string
+          format: date-time
+
+    PosterWithLeads:
+      allOf:
+        - $ref: "#/components/schemas/Poster"
+        - type: object
+          properties:
+            leads:
+              type: array
+              items:
+                $ref: "#/components/schemas/PosterLead"
